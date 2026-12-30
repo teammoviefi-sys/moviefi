@@ -1,0 +1,29 @@
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.17.1 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY prisma ./prisma/
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+RUN pnpm exec prisma generate
+RUN pnpm run build
+
+FROM node:22-alpine
+WORKDIR /app
+RUN apk add --no-cache dumb-init && corepack enable && corepack prepare pnpm@10.17.1 --activate
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY prisma ./prisma/
+RUN pnpm install --prod --frozen-lockfile && pnpm store prune
+
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+  CMD node -e "const port=process.env.PORT||3000;require('http').get('http://127.0.0.1:'+port+'/api/health',r=>{if(r.statusCode!==200)process.exit(1)}).on('error',()=>process.exit(1))"
+
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["sh", "-c", "pnpm run db:migrate && node dist/main"]

@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  passwordHash  String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  // Social auth
+  socialId      String?
+  socialProvider String?   // google, apple, facebook
+  
+  // Relations
+  favorites      Favorite[]
+  recognitionJobs RecognitionJob[]
+  
+  @@map("users")
+}
+
+model Movie {
+  id            String     @id @default(cuid())
+  title         String
+  posterUrl     String?
+  synopsis      String?    @db.Text
+  cast          String?    @db.Text
+  year          Int?
+  releaseDate   DateTime?
+  tmdbId        Int?       @unique
+  imdbId        String?    @unique
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  // Relations
+  favorites     Favorite[]
+  recognitionJobs RecognitionJob[]
+  
+  @@map("movies")
+  @@index([tmdbId])
+  @@index([imdbId])
+}
+
+model RecognitionJob {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  mediaType       String     // "audio" | "image" | "video"
+  mediaUrl        String
+  status          String     @default("pending") // "pending" | "processing" | "completed" | "failed"
+  
+  recognizedMovieId String?
+  recognizedMovie Movie?    @relation(fields: [recognizedMovieId], references: [id], onDelete: SetNull)
+  
+  confidence      Float?     // 0-1 confidence score
+  errorMessage    String?
+  
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  
+  @@map("recognition_jobs")
+  @@index([userId])
+  @@index([status])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([userId, movieId])
+  @@map("favorites")
+  @@index([userId])
+}

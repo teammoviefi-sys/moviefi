@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Movie-Fi",
+    "slug": "movie-fi",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "bundleIdentifier": "com.moviefi.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Movie-Fi needs microphone access to recognize movies from audio.",
+        "NSCameraUsageDescription": "Movie-Fi needs camera access to recognize movies from images.",
+        "NSPhotoLibraryUsageDescription": "Movie-Fi needs photo library access to select images for recognition."
+      }
+    },
+    "android": {
+      "package": "com.moviefi.app",
+      "permissions": ["RECORD_AUDIO", "CAMERA"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-audio", "expo-image-picker"]
+  }
+}

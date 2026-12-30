@@ -1,6 +1,7 @@
 FROM node:22-alpine AS builder
 
 WORKDIR /app
+RUN apk add --no-cache openssl
 RUN corepack enable && corepack prepare pnpm@10.17.1 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma/
@@ -12,7 +13,7 @@ RUN pnpm run build
 
 FROM node:22-alpine
 WORKDIR /app
-RUN apk add --no-cache dumb-init && corepack enable && corepack prepare pnpm@10.17.1 --activate
+RUN apk add --no-cache dumb-init openssl && corepack enable && corepack prepare pnpm@10.17.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma/

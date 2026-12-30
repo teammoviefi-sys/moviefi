@@ -108,7 +108,9 @@ https://moviefi-api.onrender.com/api/docs
 
 The backend now has a pnpm lockfile, a generated initial Prisma migration, a Docker health check, a real S3/MinIO presigned upload implementation, and a health endpoint E2E test. Production startup rejects weak JWT secrets and wildcard CORS, applies a global request limit, runs `prisma migrate deploy`, and listens on Render's `PORT`.
 
-The Render-linked GitHub repository is empty, and the local source tree has no Git remote or commit. Push the initial source commit to the linked repository so Render can build the API. A free `moviefi-db` database is now available in Oregon, and its internal URL is saved as `DATABASE_URL` on `moviefi-api`. This database has 1 GB of storage and expires on January 29, 2027. Upgrade it before expiry for uninterrupted access; if it expires, Render provides a 14-day upgrade grace period before deleting its data. Free databases have no backups. For durable production data, use paid Render Postgres in the API region. Paid plans include point-in-time recovery; the Hobby workspace recovery window is 3 days and Pro or higher is 7 days. Keep a separate exported backup for longer retention. Begin with the direct internal URL and enable integrated PgBouncer only when connection load calls for it.
+The API is deployed on Render at [moviefi-api.onrender.com](https://moviefi-api.onrender.com). The `/api/health` endpoint returned `{"status":"ok"}` on December 30, 2026. The live deploy uses commit `8618f96`; startup ran `prisma migrate deploy` and reported no pending migrations. The service is configured with the `backend` root directory and uses the Dockerfile in that directory.
+
+The API currently uses the free `moviefi-db` database in Oregon, with its internal URL saved as `DATABASE_URL` on `moviefi-api`. It has 1 GB of storage and expires on January 29, 2027. Upgrade it before expiry for uninterrupted access; if it expires, Render provides a 14-day upgrade grace period before deleting its data. Free databases have no backups. For durable production data, use paid Render Postgres in the API region. Paid plans include point-in-time recovery; the Hobby workspace recovery window is 3 days and Pro or higher is 7 days. Keep a separate exported backup for longer retention. Begin with the direct internal URL and enable integrated PgBouncer only when connection load calls for it.
 
 For the Docker service, Render runs the Dockerfile from the configured root directory. Keep the root at `backend` so the Docker build context contains the backend package and Prisma schema.
 
@@ -240,9 +242,9 @@ Set `EXPO_PUBLIC_API_BASE_URL` in the EAS `production` environment before buildi
 ### Backend
 - [x] Backend health E2E test added and run: `pnpm run test:e2e`
 - [ ] No console errors or warnings
-- [x] Initial Prisma migration generated from the schema; apply it against staging before production
+- [x] Initial Prisma migration generated and applied by Render's production startup
 - [ ] Environment variables configured
-- [ ] Docker image build (requires Docker Desktop or a Render build)
+- [x] Docker image built and deployed on Render; `/api/health` returned `{"status":"ok"}`
 - [ ] API response times acceptable
 - [x] Global backend rate limit configured (100 requests per minute by default)
 - [ ] Error handling comprehensive

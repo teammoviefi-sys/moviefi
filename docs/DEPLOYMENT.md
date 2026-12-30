@@ -121,8 +121,9 @@ For the Docker service, Render runs the Dockerfile from the configured root dire
 - Node.js 22.13 or newer for the current Expo SDK
 - EAS account (free at eas.expo.dev)
 - GitHub account (for version control)
-- Apple Developer Account (for iOS, $99/year)
-- Google Play Developer Account (for Android, $25 one-time)
+- Apple Developer account for iOS distribution
+- Google Play Console developer account for Android distribution
+- Public privacy policy URL and complete store listing material
 
 ### Step 1: Setup EAS
 
@@ -133,6 +134,10 @@ npx eas-cli login
 # Create eas.json (if not exists)
 npx eas-cli init
 ```
+
+The EAS project must be linked to the Movie-Fi Expo account. Keep the generated
+`extra.eas.projectId` and optional `owner` values in `app.json`; do not guess
+these values or link the app to a personal account by default.
 
 ### Step 2: Configure app.json
 
@@ -186,9 +191,16 @@ cd mobile-app
 # Create build
 pnpm run build
 
-# Submit to stores
+# Upload Android to internal testing and iOS to TestFlight
 pnpm run submit
 ```
+
+The production profile is configured to build an Android App Bundle and an iOS
+device archive. It points the app at the live Render API and asks EAS to manage
+monotonically increasing native build numbers. The Android submit profile sends
+the bundle to the internal testing track. The iOS upload appears in TestFlight
+after processing. Neither upload publishes a public store release or submits an
+iOS version for App Review.
 
 ### Build Configuration (eas.json)
 
@@ -217,7 +229,28 @@ pnpm run submit
 ```
 
 
-Set `EXPO_PUBLIC_API_BASE_URL` in the EAS `production` environment before building. Store IDs and submit credentials must come from the owner's Apple and Google accounts; do not commit credentials or service-account JSON files.
+The production build profile sets `EXPO_PUBLIC_API_BASE_URL` to
+`https://moviefi-api.onrender.com/api`. This URL is bundled into the mobile app
+and is public configuration, not a secret. Store IDs and submission credentials
+must come from the owner's Apple and Google accounts; do not commit credentials
+or service-account JSON files. The project still needs the EAS project ID, store
+records, signing credentials, listing metadata, screenshots, and privacy
+disclosures before a complete store release.
+
+### Store review prerequisites
+
+- Publish a privacy policy at a stable HTTPS URL and make it easy to reach from
+  the app. Describe data collection, uses, third-party sharing, retention, and
+  deletion based on the actual production behavior.
+- Complete the app privacy declarations in App Store Connect and the Data safety
+  form in Play Console.
+- Add accurate store descriptions, support contact, age rating, screenshots, and
+  reviewer instructions. Do not describe movie recognition as production-ready
+  while the backend still uses its mock recognition provider.
+- Test the installed app on real devices. New Google Play personal developer
+  accounts may have a closed-testing requirement before production access.
+- Submit builds for store review only after the owner has reviewed the final
+  metadata and declarations. EAS upload alone does not publish the app.
 ### Verify Mobile Deployment
 
 1. **TestFlight (iOS):**

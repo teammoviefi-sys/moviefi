@@ -18,10 +18,11 @@ RUN apk add --no-cache dumb-init openssl libstdc++ && corepack enable && corepac
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma/
 RUN pnpm install --prod --frozen-lockfile
+RUN pnpm exec prisma generate && pnpm store prune
 RUN apk add --no-cache --virtual .bcrypt-build-deps python3 make g++ \
   && npm_config_build_from_source=true npm_config_nodedir=/usr/local pnpm rebuild bcrypt \
-  && apk del .bcrypt-build-deps
-RUN pnpm exec prisma generate && pnpm store prune
+  && apk del .bcrypt-build-deps \
+  && node -e "require('bcrypt')"
 
 COPY --from=builder /app/dist ./dist
 

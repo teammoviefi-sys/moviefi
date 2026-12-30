@@ -20,7 +20,7 @@ COPY prisma ./prisma/
 RUN pnpm install --prod --frozen-lockfile
 RUN pnpm exec prisma generate && pnpm store prune
 RUN apk add --no-cache --virtual .bcrypt-build-deps python3 make g++ \
-  && npm_config_build_from_source=true npm_config_nodedir=/usr/local pnpm rebuild bcrypt \
+  && npm_config_build_from_source=true npm_config_nodedir=/usr/local npm rebuild bcrypt --build-from-source --foreground-scripts \
   && apk del .bcrypt-build-deps \
   && node -e "require('bcrypt')"
 

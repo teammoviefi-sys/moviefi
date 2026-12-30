@@ -13,11 +13,14 @@ RUN pnpm run build
 
 FROM node:22-alpine
 WORKDIR /app
-RUN apk add --no-cache dumb-init openssl && corepack enable && corepack prepare pnpm@10.17.1 --activate
+RUN apk add --no-cache dumb-init openssl libstdc++ && corepack enable && corepack prepare pnpm@10.17.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma/
 RUN pnpm install --prod --frozen-lockfile
+RUN apk add --no-cache --virtual .bcrypt-build-deps python3 make g++ \
+  && npm_config_build_from_source=true npm_config_nodedir=/usr/local pnpm rebuild bcrypt \
+  && apk del .bcrypt-build-deps
 RUN pnpm exec prisma generate && pnpm store prune
 
 COPY --from=builder /app/dist ./dist
